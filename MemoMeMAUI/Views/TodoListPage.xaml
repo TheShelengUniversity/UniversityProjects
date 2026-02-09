@@ -1,0 +1,131 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+    xmlns:viewmodels="clr-namespace:MemoMe.ViewModels"
+    Shell.PresentationMode="ModalAnimated"
+    x:Class="MemoMe.Views.TodoListPage"
+    x:Name="ThisPage">
+    
+    <ContentPage.BindingContext>
+        <viewmodels:TodoListViewModel/>
+    </ContentPage.BindingContext>
+    
+    <Grid RowDefinitions="auto,auto,*" Margin="10" RowSpacing="20">
+        <Grid ColumnDefinitions="*,*,*,*">
+            <Grid.Resources>
+                <Style TargetType="Button">
+                    <Setter Property="BackgroundColor" Value="Transparent"/>
+                    <Setter Property="CornerRadius" Value="100"/>
+                </Style>
+            </Grid.Resources>
+            
+            <Button Grid.Column="0" Text="✅" Command="{Binding DoneSelectedItemsCommand}"/>
+            <Button Grid.Column="1" Text="🗑️" Command="{Binding DeleteSelectedItemsCommand}"/>
+            <Button Grid.Column="2" Text="❎" Command="{Binding UnselectAllItemsCommand}"/>
+            <Button Grid.Column="3" Text="➕" Command="{Binding CreateNewItemCommand}"/>
+        </Grid>
+            
+        <Border Grid.Row="1">
+            <SearchBar x:Name="SearchBarRef" HorizontalOptions="Start" Placeholder="Search..." Margin="10" >
+                <SearchBar.Behaviors>
+                    <toolkit:EventToCommandBehavior
+                        EventName="TextChanged"
+                        Command="{Binding BindingContext.SearchByNameCommand, Source={x:Reference ThisPage}}"
+                        CommandParameter="{Binding Text, Source={x:Reference  SearchBarRef}}"/>
+                    
+                </SearchBar.Behaviors>
+            </SearchBar>
+        </Border>
+        
+        <StackLayout Grid.Row="3" IsVisible="False" VerticalOptions="Center" HorizontalOptions="Center">
+            <StackLayout.Triggers>
+                <DataTrigger TargetType="StackLayout"
+                             Binding="{Binding ToDoItemsList.Count}"
+                             Value="0">
+                    <Setter Property="IsVisible" Value="True"></Setter>
+                </DataTrigger>
+            </StackLayout.Triggers>
+                                
+            <Label TextColor="{StaticResource Gray500}">📄    There's nothing here yet.    📄</Label>
+        </StackLayout>
+        
+        <Border Grid.Row="3">
+            <Border.Resources>
+                <Style x:Key="ToDoItemBorder" TargetType="Border">
+                    <Setter Property="BackgroundColor" Value="Transparent"/>
+                    <Setter Property="Margin" Value="5"/>
+                    <Setter Property="Padding" Value="7"/>
+                    <Setter Property="StrokeShape" Value="{RoundRectangle CornerRadius=15}"/>
+                    <Setter Property="StrokeThickness" Value="0"/>
+                    <Style.Triggers>
+                        <DataTrigger TargetType="Border"
+                                     Binding="{Binding IsDone}"
+                                     Value="True">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Resources>
+            
+            <ScrollView Padding="3">
+                <CollectionView ItemsSource="{Binding ToDoItemsList}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ToDoItemBorder}">
+                                <Grid RowDefinitions="*,*" ColumnDefinitions="auto,*,auto" RowSpacing="15" ColumnSpacing="10">
+                                    <material:CheckBox 
+                                        Grid.RowSpan="2"
+                                        IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="Center"/>
+                                    
+                                    <Label Grid.Column="1" Text="{Binding Name}"/>
+                                    
+                                    <Border Grid.Column="1" Grid.Row="1" Padding="5">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border"
+                                                         Binding="{Binding IsOverdue}"
+                                                         Value="True">
+                                                <Setter Property="BackgroundColor" 
+                                                        Value="{AppThemeBinding 
+                                                            Light={StaticResource IsOverdue}, 
+                                                            Dark={StaticResource IsOverdueDark}}"/>
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border"
+                                                         Binding="{Binding IsOverdue}"
+                                                         Value="False">
+                                                <Setter Property="BackgroundColor" Value="Transparent"/>
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        
+                                        <Label HorizontalOptions="Center">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="📅   "/>
+                                                    <Span Text="{Binding CompleteBy, StringFormat='{0:MMM dd yyy}'}" /> 
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                    </Border>
+                                    
+                                    <Button Grid.Column="3" Grid.RowSpan="2"
+                                            Text="✏️️"
+                                            CornerRadius="100"
+                                            Height="50"
+                                            Width="50"
+                                            BackgroundColor="Transparent"
+                                            Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditItemCommand}"
+                                            CommandParameter="{Binding .}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+        </Border>
+    </Grid>
+    
+</ContentPage>

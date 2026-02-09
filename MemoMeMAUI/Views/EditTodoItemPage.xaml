@@ -1,0 +1,98 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+             xmlns:uranium="http://schemas.enisn-projects.io/dotnet/maui/uraniumui"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:viewmodels="clr-namespace:MemoMe.ViewModels"
+             xmlns:models="clr-namespace:MemoMe.Models"
+             xmlns:validations="clr-namespace:InputKit.Shared.Validations;assembly=InputKit.Maui"
+             x:Class="MemoMe.Views.EditTodoItemPage" x:DataType="viewmodels:EditTodoItemViewModel" x:Name='ThisPage'>
+    
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior 
+            EventName="Appearing"
+            Command="{Binding BindingContext.InitializeDTOCommand, Source={x:Reference ThisPage}}"/>
+        
+        <toolkit:EventToCommandBehavior 
+            EventName="Disappearing"
+            Command="{Binding BindingContext.ClearViewModelDataCommand, Source={x:Reference ThisPage}}"/>
+    </ContentPage.Behaviors>
+    
+    <Shell.TitleView>
+        <HorizontalStackLayout VerticalOptions="Center" Spacing="10" HorizontalOptions="End" Padding="20">
+            <Button Text="🗑️    Delete"
+                    StyleClass="FilledButton"
+                    Command="{Binding DeleteItemCommand}" />
+            
+            <Button Text="💾    Save"
+                    StyleClass="FilledButton"
+                    Command="{Binding SaveItemCommand}" />
+        </HorizontalStackLayout>
+    </Shell.TitleView>
+    
+    <ScrollView>
+        <StackLayout Spacing="20" Padding="20">
+            <material:TextField Title="Name" Text="{Binding ToDoItemEditable.Name}">
+                <validations:MaxLengthValidation MaxLength="32" />
+            </material:TextField>
+            
+            <material:EditorField Title="Description" Text="{Binding ToDoItemEditable.Notes}"/>
+            
+            <Border>
+                <uranium:Dropdown
+                    Placeholder="Priority" 
+                    ItemsSource="{Binding ToDoItemPriorityLevels}"
+                    SelectedItem="{Binding CurrentToDoItemPriority}"/>
+            </Border>
+            
+            
+            <material:DatePickerField 
+                Title="Complete by" 
+                AllowClear="False" 
+                Date="{Binding ToDoItemEditable.CompleteBy}"/>
+            
+            <material:CheckBox Text="Done" Grid.Column="1" HorizontalOptions="End"
+                               LabelPosition="Before" 
+                               IsChecked="{Binding ToDoItemEditable.IsDone}" />
+            
+            <BoxView StyleClass="FilledButton" HeightRequest="1" Color="Gray" HorizontalOptions="Fill" VerticalOptions="Center" />
+            
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="50">
+                <Button Grid.Column="0" Text="📸    Make photo" StyleClass="OutlinedButton"
+                        Command="{Binding MakePhotoAndAddCommand}"/>
+                <Button Grid.Column="1" Text="🗒️    Add file️" StyleClass="OutlinedButton"
+                        Command="{Binding AddFileCommand}"/>
+            </Grid>
+            
+            <CollectionView ItemsSource="{Binding ToDoItemEditable.Attachments}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:DataType="models:FileEntry" Padding="10" Margin="10">
+                            <Grid ColumnDefinitions="*, auto, auto" ColumnSpacing="5">
+                                <Grid.Resources>
+                                    <Style TargetType="Button">
+                                        <Setter Property="BackgroundColor" Value="Transparent"/>
+                                        <Setter Property="CornerRadius" Value="100"/>
+                                    </Style>
+                                </Grid.Resources>
+                                
+                                <Label  Text="{Binding FileName}"></Label>
+                                
+                                <Button Grid.Column="1" Text="🗑️"
+                                        Command="{Binding BindingContext.DeleteFileCommand, Source={x:Reference ThisPage}}"
+                                        CommandParameter="{Binding .}"/>
+                                <Button Grid.Column="2" Text="📂"
+                                        Command="{Binding BindingContext.OpenFileCommand, Source={x:Reference ThisPage}}"
+                                        CommandParameter="{Binding .}">
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:MemoMe.ViewModels"
+             x:Class="MemoMe.Settings"
+             xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+             Title="">
+    
+    <ContentPage.BindingContext>
+        <viewmodels:SettingsViewModel />
+    </ContentPage.BindingContext>
+    
+    <ScrollView>
+        <StackLayout Padding="10" Spacing="15">
+            <!--Theme settings-->
+            <Border HeightRequest="70">
+                <Grid ColumnDefinitions="*,auto">
+                    <Label VerticalOptions="Center" Text="Dark Mode" FontAutoScalingEnabled="False" Margin="20" />
+                    <material:CheckBox IsChecked="{Binding IsDarkMode}" HorizontalOptions="End" />
+                </Grid>
+            </Border>
+
+            <!--Biometrics-->
+            <Border HeightRequest="70">
+                <Grid ColumnDefinitions="*,auto">
+                    <Label VerticalOptions="Center" Text="Biometrics Authentication" Margin="20" />
+                    <material:CheckBox IsChecked="{Binding IsBioAuthEnabled}" HorizontalOptions="End" />
+                </Grid>
+            </Border>
+                
+            <BoxView StyleClass="FilledButton" HeightRequest="1" Color="Gray" HorizontalOptions="Fill" VerticalOptions="Center" />
+                
+            <!--Onboarding-->
+            <Button StyleClass="FilledButton" Text="Show Features" BackgroundColor="Gray" TextColor="White"
+                    Command="{Binding GoToWelcomeCommand}" />
+
+            <!--Generate data-->
+            <Button StyleClass="FilledButton" Text="Generate Data" BackgroundColor="Gray" TextColor="White"
+                    Command="{Binding GenerateDataCommand}" />
+                
+            <!--Reset-->  
+            <Button StyleClass="FilledButton" Text="Reset Data" BackgroundColor="Red" TextColor="White"
+                    Command="{Binding ResetDataCommand}" />
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,140 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net9.0-ios;net9.0-android</TargetFrameworks>
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		<OutputType Condition="'$(TargetFramework)' != 'net9.0'">Exe</OutputType>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+
+		<!-- Display name -->
+		<ApplicationTitle>MemoMe</ApplicationTitle>
+
+		<!-- App Identifier -->
+		<ApplicationId>com.companyname.memome</ApplicationId>
+		<ApplicationIdGuid>14966315-2970-4b3d-9ece-fe82a9956394</ApplicationIdGuid>
+
+		<!-- Versions -->
+		<ApplicationDisplayVersion>1.8.2</ApplicationDisplayVersion> <!--is = Release Tags-->
+		<ApplicationVersion>$([System.DateTime]::Now.ToString('yyyyMMddHH'))</ApplicationVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">12.2</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+
+		<LangVersion>preview</LangVersion>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net9.0-ios|AnyCPU'">
+	  <!--<ForceSimulatorX64ArchitectureInIDE>true</ForceSimulatorX64ArchitectureInIDE>-->
+	  <CreatePackage>false</CreatePackage>
+	  <RuntimeIdentifiers>ios-arm64</RuntimeIdentifiers>
+	  <!--<RuntimeIdentifiers>iossimulator-arm64</RuntimeIdentifiers>-->
+	  <!-- <RuntimeIdentifiers>iossimulator-x64</RuntimeIdentifiers> -->
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net9.0-ios|AnyCPU'">
+	  <CreatePackage>false</CreatePackage>
+	  <RunAOTCompilation>False</RunAOTCompilation>
+	  <MtouchLink>None</MtouchLink>
+      <PublishTrimmed>true</PublishTrimmed>
+	  <PublishSingleFile>false</PublishSingleFile>
+	  <PublishReadyToRun>false</PublishReadyToRun>
+	  <!--<RuntimeIdentifiers>ios-arm64</RuntimeIdentifiers>-->
+          <RuntimeIdentifiers>iossimulator-x64</RuntimeIdentifiers>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- App Icon -->
+		<MauiIcon Include="Resources\AppIcon\appicon.png" />
+
+		<!-- Splash Screen -->
+		<!--Color="#161B22" TintColor="161B22"-->
+		<MauiSplashScreen Include="Resources\Splash\splash.png" BaseSize="100, 100" />
+
+		<!-- Images -->
+		<MauiImage Include="Resources\Images\*" />
+		<MauiFont Include="Resources\Fonts\*" />
+
+		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Remove="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+		<PackageReference Include="Fody" Version="6.9.2">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.40" />
+		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="9.0.40" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="11.0.0" />
+		<PackageReference Include="CommunityToolkit.Maui.Core" Version="11.0.0" />
+		<PackageReference Include="Realm" Version="20.1.0" />
+		<PackageReference Include="SQLitePCLRaw.core" Version="2.1.11-pre20241216174303" />
+		<PackageReference Include="Plugin.Maui.Biometric" Version="0.0.4-pre" />
+		<PackageReference Include="FreakyEffects" Version="0.1.2" />
+		<PackageReference Include="UraniumUI" Version="2.11.1" />
+		<PackageReference Include="UraniumUI.Material" Version="2.11.1" />
+		<PackageReference Include="xunit.extensibility.core" Version="2.9.3" />
+		<PackageReference Include="DotNetMeteor.HotReload.Plugin" Version="3.*" />
+	</ItemGroup>
+
+	<!--<ItemGroup>
+	  <Compile Remove="App.xaml.cs" />
+	</ItemGroup>-->
+	<ItemGroup>
+	  <Compile Update="Views\Settings.xaml.cs">
+	    <DependentUpon>Settings.xaml</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<!--<ItemGroup>
+    <Reference Include="Maui.Controls.BottomSheet">
+      <HintPath>..\..\Users\OudomMunintPannha\Desktop\BottomSheet2\src\Maui.Controls.BottomSheet\bin\Debug\net6.0-android\Maui.Controls.BottomSheet.dll</HintPath>
+    </Reference>
+  </ItemGroup>-->
+
+	<!--<ItemGroup>
+		<ProjectReference Include=".\.\Maui.Controls.BottomSheet\Maui.Controls.BottomSheet.csproj" />
+	</ItemGroup>-->
+
+	<ItemGroup>
+		<MauiXaml Update="Views\AppLockedPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\Controls\AddBtn.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\HeaderGrid.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\TestPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\TodoListPage.xaml">
+			<Generator></Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\WelcomePage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+	</ItemGroup>
+
+	<!-- <ItemGroup>
+	  <BundleResource Include="TestProject1\obj\project.assets.json" />
+	  <BundleResource Include="TestProject1\obj\TestProject1.csproj.nuget.dgspec.json" />
+	</ItemGroup> -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net9.0-android'">
+	  <PackageReference Include="Microcharts.Maui" Version="1.0.0" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net9.0-ios'">
+	  <PackageReference Include="Microcharts.Maui" Version="1.0.0" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Resources\Files\" />
+	</ItemGroup>
+</Project>
